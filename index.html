@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Eclipse — Bar · El Arenal</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,400&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  /* Mismos colores base, invertidos: ahora el ROJO y el ÁMBAR mandan sobre fondo claro cálido */
+  --crema:#f7f1e6;
+  --crema2:#efe6d5;
+  --hueso:#fdfaf4;
+  --tinta:#241c16;
+  --tinta2:#4a3d32;
+  --muted:#8a7a68;
+  --rojo:#d63b2f;
+  --rojo2:#b62d22;
+  --amber:#e09022;
+  --amber2:#c47912;
+  --verde:#2e8b57;
+  --border:rgba(36,28,22,0.1);
+  --border2:rgba(36,28,22,0.16);
+  --font-display:'Fraunces',serif;
+  --font-body:'Sora',sans-serif;
+  --nav-h:62px;
+  --bottom-h:64px;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+html{height:100%}
+body{height:100%;background:var(--crema);color:var(--tinta);font-family:var(--font-body);overflow:hidden;-webkit-font-smoothing:antialiased}
+
+#bg3d{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.85}
+.shell{position:relative;z-index:1;display:flex;flex-direction:column;height:100vh}
+
+/* ── NAV ── */
+.nav{
+  height:var(--nav-h);flex-shrink:0;display:flex;align-items:center;justify-content:space-between;
+  padding:0 2rem;background:rgba(247,241,230,0.82);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);position:relative;z-index:50
+}
+.nav-brand{display:flex;align-items:center;gap:12px}
+.nav-pill{
+  width:38px;height:38px;background:var(--tinta);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;flex-shrink:0
+}
+.nav-pill::after{content:'';position:absolute;width:38px;height:38px;border-radius:50%;background:var(--amber);right:-15px;top:-6px}
+.nav-pill span{font-family:var(--font-display);font-size:1.2rem;font-weight:900;color:var(--crema);position:relative;z-index:1}
+.nav-name{font-family:var(--font-display);font-size:1.3rem;font-weight:900;letter-spacing:-0.01em;color:var(--tinta)}
+.nav-name em{font-style:italic;color:var(--rojo);font-weight:600}
+.nav-tabs{display:flex;gap:4px}
+.nt{
+  padding:8px 20px;border:none;background:transparent;cursor:pointer;
+  font-family:var(--font-body);font-size:0.82rem;font-weight:500;color:var(--muted);
+  border-radius:30px;transition:all .22s;position:relative
+}
+.nt:hover{color:var(--tinta)}
+.nt.on{background:var(--tinta);color:var(--crema)}
+.nav-right{display:flex;align-items:center;gap:12px}
+.status{display:flex;align-items:center;gap:6px;font-size:0.72rem;font-weight:500;color:var(--verde)}
+.status::before{content:'';width:7px;height:7px;background:var(--verde);border-radius:50%;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+.btn-qr-nav{
+  display:flex;align-items:center;gap:7px;padding:8px 16px;background:var(--rojo);
+  border:none;border-radius:30px;color:#fff;font-family:var(--font-body);font-size:0.76rem;
+  font-weight:600;cursor:pointer;transition:all .22s;box-shadow:0 3px 14px rgba(214,59,47,.3)
+}
+.btn-qr-nav:hover{background:var(--rojo2);transform:translateY(-1px)}
+.btn-qr-nav svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ── PAGES ── */
+.pages{flex:1;position:relative;overflow:hidden}
+.page{position:absolute;inset:0;opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .4s var(--ease),transform .4s var(--ease);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.page::-webkit-scrollbar{width:4px}
+.page::-webkit-scrollbar-thumb{background:var(--crema2);border-radius:4px}
+.page.on{opacity:1;transform:translateY(0);pointer-events:all}
+
+/* ── INICIO ── */
+.hero{padding:3rem 2.5rem 2rem;display:grid;grid-template-columns:1fr auto;gap:2rem;align-items:center;border-bottom:1px solid var(--border)}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;margin-bottom:1.2rem;font-size:0.7rem;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:var(--amber2)}
+.hero-eyebrow span{width:24px;height:2px;background:var(--amber);display:inline-block}
+.hero-h1{font-family:var(--font-display);font-size:clamp(3.4rem,8vw,6.5rem);font-weight:900;line-height:.88;letter-spacing:-0.02em;color:var(--tinta);margin-bottom:.7rem;animation:hin .8s var(--ease) both}
+.hero-h1 em{font-style:italic;color:var(--rojo);font-weight:600}
+@keyframes hin{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+.hero-tagline{font-family:var(--font-display);font-size:1.1rem;font-style:italic;color:var(--tinta2);margin-bottom:1rem;animation:hin .8s .1s var(--ease) both}
+.hero-desc{font-size:.9rem;color:var(--muted);line-height:1.75;max-width:400px;margin-bottom:1.5rem;animation:hin .8s .2s var(--ease) both}
+.hero-btns{display:flex;gap:10px;flex-wrap:wrap;animation:hin .8s .3s var(--ease) both}
+.btn-primary{padding:12px 26px;background:var(--rojo);color:#fff;border:none;border-radius:30px;cursor:pointer;font-family:var(--font-body);font-size:.84rem;font-weight:600;transition:all .25s;box-shadow:0 4px 18px rgba(214,59,47,.32)}
+.btn-primary:hover{background:var(--rojo2);transform:translateY(-2px)}
+.btn-secondary{padding:12px 24px;background:transparent;color:var(--tinta);border:1.5px solid var(--border2);border-radius:30px;cursor:pointer;font-family:var(--font-body);font-size:.84rem;font-weight:600;transition:all .25s}
+.btn-secondary:hover{border-color:var(--tinta);background:rgba(36,28,22,.04)}
+.hero-temp{text-align:center;background:var(--tinta);border-radius:20px;padding:1.4rem 1.6rem;flex-shrink:0;animation:hin .8s .4s var(--ease) both;box-shadow:0 10px 30px rgba(36,28,22,.15)}
+.hero-temp-num{font-family:var(--font-display);font-size:3rem;font-weight:900;color:var(--amber);line-height:1}
+.hero-temp-lbl{font-size:.66rem;color:var(--crema2);letter-spacing:.12em;text-transform:uppercase;margin-top:4px}
+
+.inicio-cols{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--border)}
+.icol{padding:1.9rem 2rem;border-right:1px solid var(--border)}
+.icol:last-child{border-right:none}
+.icol-lbl{font-family:var(--font-display);font-size:1rem;font-weight:600;font-style:italic;color:var(--tinta);margin-bottom:1.1rem}
+.hit{display:flex;align-items:center;gap:10px;padding:.72rem 0;border-bottom:1px solid var(--border)}
+.hit:last-child{border-bottom:none}
+.hit-dot{width:6px;height:6px;background:var(--amber);border-radius:50%;flex-shrink:0}
+.hit-name{font-size:.86rem;font-weight:500;color:var(--tinta);flex:1}
+.hit-price{font-family:var(--font-display);font-size:1rem;font-weight:600;color:var(--rojo);white-space:nowrap}
+.hrow{display:flex;justify-content:space-between;align-items:center;padding:.64rem 0;border-bottom:1px solid var(--border);font-size:.84rem}
+.hrow:last-of-type{border-bottom:none}
+.hdia{color:var(--tinta2)}
+.hhora{font-family:var(--font-display);font-size:.92rem;font-weight:600;color:var(--tinta)}
+.hhora.hoy{color:var(--rojo)}
+.nota{margin-top:1rem;padding:.8rem 1rem;background:rgba(224,144,34,.1);border-radius:10px;border-left:3px solid var(--amber)}
+.nota-t{font-size:.64rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--amber2);margin-bottom:3px}
+.nota-b{font-size:.78rem;color:var(--tinta2);line-height:1.6}
+.fitem{display:flex;align-items:flex-start;gap:10px;margin-bottom:.9rem}
+.fitem:last-child{margin-bottom:0}
+.fitem-ic{font-size:1.05rem;flex-shrink:0;margin-top:1px}
+.fitem-t{font-size:.83rem;color:var(--tinta2);line-height:1.5}
+.fitem-t strong{color:var(--tinta);font-weight:600;display:block;margin-bottom:1px}
+
+/* ── CARTA (estilo tarjetas) ── */
+.carta-header{padding:2.2rem 2.5rem 0;border-bottom:1px solid var(--border)}
+.carta-title{font-family:var(--font-display);font-size:2.6rem;font-weight:900;letter-spacing:-0.01em;line-height:1}
+.carta-sub{font-size:.86rem;color:var(--muted);margin-top:6px;margin-bottom:1.4rem}
+.ctabs{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:1px}
+.ctabs::-webkit-scrollbar{display:none}
+.ctab{padding:9px 22px;border:1.5px solid var(--border2);background:transparent;cursor:pointer;font-family:var(--font-body);font-size:.82rem;font-weight:600;color:var(--muted);border-radius:30px;transition:all .2s;white-space:nowrap;flex-shrink:0;margin-bottom:1.4rem}
+.ctab:hover{border-color:var(--tinta);color:var(--tinta)}
+.ctab.on{background:var(--tinta);border-color:var(--tinta);color:var(--crema)}
+
+.carta-body{padding:2rem 2.5rem 5rem}
+.csec{display:none}
+.csec.on{display:block;animation:secIn .4s var(--ease)}
+@keyframes secIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1.1rem}
+.dish{
+  background:var(--hueso);border:1px solid var(--border);border-radius:16px;
+  padding:1.4rem 1.5rem;transition:all .25s;cursor:default;position:relative;overflow:hidden
+}
+.dish::before{content:'';position:absolute;top:0;left:0;width:3px;height:0;background:var(--rojo);transition:height .3s var(--ease)}
+.dish:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:0 14px 36px rgba(36,28,22,.1)}
+.dish:hover::before{height:100%}
+.dish-top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:.5rem}
+.dish-name{font-family:var(--font-display);font-size:1.1rem;font-weight:600;color:var(--tinta);line-height:1.25}
+.dish-price{font-family:var(--font-display);font-size:1.4rem;font-weight:900;color:var(--rojo);white-space:nowrap}
+.dish-desc{font-size:.79rem;color:var(--muted);line-height:1.6;margin-bottom:.8rem}
+.dish-tags{display:flex;flex-wrap:wrap;gap:5px}
+.dt{font-size:.6rem;letter-spacing:.05em;text-transform:uppercase;padding:3px 10px;border-radius:30px;font-weight:600}
+.dt-pop{background:rgba(214,59,47,.12);color:var(--rojo2)}
+.dt-new{background:rgba(46,139,87,.12);color:var(--verde)}
+.dt-veg{background:rgba(46,139,87,.1);color:var(--verde)}
+.dt-pic{background:rgba(224,144,34,.14);color:var(--amber2)}
+
+/* ── NOSOTROS ── */
+.nos{padding:2.5rem 2.5rem 5rem;max-width:1000px}
+.nos-big{font-family:var(--font-display);font-size:clamp(2.4rem,5vw,4rem);font-weight:900;line-height:.95;color:var(--tinta);margin-bottom:1.4rem;letter-spacing:-0.02em}
+.nos-big em{font-style:italic;color:var(--rojo);font-weight:600}
+.nos-p{font-size:.88rem;color:var(--tinta2);line-height:1.8;margin-bottom:1rem;max-width:560px}
+.nos-quote{margin:1.5rem 0;padding:1.2rem 1.4rem;background:var(--tinta);border-radius:14px;max-width:560px}
+.nos-ql{font-size:.64rem;color:var(--amber);font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.nos-qt{font-family:var(--font-display);font-size:1.1rem;color:var(--crema);line-height:1.6;font-style:italic}
+.nos-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.1rem;margin-top:2rem}
+.ncard{background:var(--hueso);border:1px solid var(--border);border-radius:16px;padding:1.4rem 1.5rem;transition:all .25s}
+.ncard:hover{transform:translateY(-3px);box-shadow:0 14px 36px rgba(36,28,22,.1)}
+.ncard-lbl{font-family:var(--font-display);font-size:.95rem;font-weight:600;font-style:italic;color:var(--rojo);margin-bottom:.9rem}
+.nrow{display:flex;justify-content:space-between;align-items:center;padding:.55rem 0;border-bottom:1px solid var(--border);font-size:.82rem}
+.nrow:last-child{border-bottom:none;padding-bottom:0}
+.nrow-k{color:var(--muted)}
+.nrow-v{font-weight:500;color:var(--tinta)}
+.nrow-v.ok{color:var(--verde)}
+
+/* ── MODAL QR ── */
+.backdrop{position:fixed;inset:0;background:rgba(36,28,22,.55);z-index:500;opacity:0;pointer-events:none;transition:opacity .25s;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);padding:1rem}
+.backdrop.on{opacity:1;pointer-events:all}
+.modal{background:var(--hueso);border-radius:22px;padding:2.4rem 2rem;width:min(310px,100%);text-align:center;transform:scale(.93) translateY(10px);transition:transform .35s var(--ease);box-shadow:0 40px 100px rgba(36,28,22,.4);position:relative}
+.backdrop.on .modal{transform:scale(1) translateY(0)}
+.modal-x{position:absolute;top:1rem;right:1rem;width:30px;height:30px;background:var(--crema2);border:none;border-radius:50%;cursor:pointer;color:var(--tinta2);font-size:.9rem;display:flex;align-items:center;justify-content:center;transition:background .18s}
+.modal-x:hover{background:var(--border2)}
+.modal-t{font-family:var(--font-display);font-size:1.9rem;font-weight:900;color:var(--tinta);margin-bottom:.3rem}
+.modal-s{font-size:.78rem;color:var(--muted);margin-bottom:1.6rem;line-height:1.6}
+.qr-box{background:#fff;padding:14px;border-radius:14px;display:inline-block;margin-bottom:1.1rem;box-shadow:0 8px 24px rgba(36,28,22,.12);border:1px solid var(--border)}
+.modal-url{font-size:.7rem;color:var(--amber2);font-family:var(--font-body);font-weight:500;background:rgba(224,144,34,.1);padding:5px 14px;border-radius:20px;display:inline-block}
+
+/* ── COOKIE ── */
+.ck-bar{position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%);width:calc(100% - 2rem);max-width:540px;background:var(--tinta);border-radius:16px;padding:1.1rem 1.3rem;box-shadow:0 20px 60px rgba(36,28,22,.35);z-index:400;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;animation:ckIn .4s var(--ease)}
+@keyframes ckIn{from{transform:translateX(-50%) translateY(20px);opacity:0}to{transform:translateX(-50%) translateY(0);opacity:1}}
+.ck-bar.hide{display:none}
+.ck-txt{flex:1;min-width:190px;font-size:.8rem;color:var(--crema2);line-height:1.6}
+.ck-txt strong{color:var(--crema)}
+.ck-btns{display:flex;gap:8px;flex-shrink:0}
+.ck-yes{padding:8px 18px;background:var(--rojo);color:#fff;border:none;border-radius:30px;cursor:pointer;font-size:.78rem;font-weight:600;font-family:var(--font-body);transition:background .18s}
+.ck-yes:hover{background:var(--rojo2)}
+.ck-no{padding:8px 14px;background:rgba(247,241,230,.12);color:var(--crema2);border:none;border-radius:30px;cursor:pointer;font-size:.78rem;font-family:var(--font-body);transition:background .18s}
+.ck-no:hover{background:rgba(247,241,230,.2)}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;height:var(--bottom-h);background:rgba(247,241,230,.96);border-top:1px solid var(--border);backdrop-filter:blur(20px);z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+.bn-inner{display:flex;height:100%;align-items:center;justify-content:space-around;max-width:500px;margin:0 auto;padding:0 .5rem}
+.bn-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:none;background:transparent;cursor:pointer;padding:6px 4px;border-radius:12px;transition:all .2s;min-width:0}
+.bn-btn svg{width:22px;height:22px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s;flex-shrink:0}
+.bn-btn span{font-size:.6rem;letter-spacing:.04em;color:var(--muted);font-weight:600;transition:color .2s;white-space:nowrap}
+.bn-btn.on svg{stroke:var(--rojo)}
+.bn-btn.on span{color:var(--rojo)}
+.bn-qr{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:none;background:transparent;cursor:pointer;padding:6px 4px;border-radius:12px}
+.bn-qr svg{width:22px;height:22px;stroke:var(--amber2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bn-qr span{font-size:.6rem;letter-spacing:.04em;color:var(--amber2);font-weight:600}
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:900px){
+  .nav-tabs{display:none}
+  .bottom-nav{display:flex}
+  .pages{padding-bottom:var(--bottom-h)}
+  .ck-bar{bottom:calc(var(--bottom-h) + .8rem)}
+}
+@media(max-width:640px){
+  .nav{padding:0 1rem}
+  .nav-name{font-size:1.1rem}
+  .btn-qr-nav span{display:none}
+  .btn-qr-nav{padding:8px 11px}
+  .status{display:none}
+  .hero{grid-template-columns:1fr;padding:2rem 1.2rem 1.5rem;gap:1rem}
+  .hero-h1{font-size:3.2rem}
+  .hero-temp{display:flex;gap:1rem;align-items:center;justify-content:start;padding:1rem 1.2rem}
+  .hero-temp-num{font-size:2.2rem}
+  .hero-temp-lbl{margin-top:0}
+  .inicio-cols{grid-template-columns:1fr}
+  .icol{border-right:none;border-bottom:1px solid var(--border);padding:1.5rem 1.2rem}
+  .icol:last-child{border-bottom:none}
+  .carta-header{padding:1.6rem 1.2rem 0}
+  .carta-title{font-size:2rem}
+  .carta-body{padding:1.4rem 1.2rem 5rem}
+  .cards-grid{grid-template-columns:1fr}
+  .nos{padding:1.8rem 1.2rem 5rem}
+  .nos-big{font-size:2.4rem}
+}
+@media(max-width:380px){
+  .hero-h1{font-size:2.7rem}
+  .btn-primary,.btn-secondary{padding:11px 18px;font-size:.8rem}
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg3d"></canvas>
+
+<div class="shell">
+
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="nav-brand">
+      <div class="nav-pill"><span>E</span></div>
+      <span class="nav-name">Eclipse <em>bar</em></span>
+    </div>
+    <div class="nav-tabs">
+      <button class="nt on" onclick="pg('inicio',this,0)">Inicio</button>
+      <button class="nt" onclick="pg('carta',this,1)">Carta</button>
+      <button class="nt" onclick="pg('nosotros',this,2)">Nosotros</button>
+    </div>
+    <div class="nav-right">
+      <span class="status">Abierto</span>
+      <button class="btn-qr-nav" onclick="abrirQR()">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 14v3M14 19h3"/></svg>
+        <span>QR Carta</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="pages">
+
+    <!-- INICIO -->
+    <div class="page on" id="page-inicio">
+      <div class="hero">
+        <div>
+          <div class="hero-eyebrow"><span></span>Bar · Bocadillería · El Arenal</div>
+          <h1 class="hero-h1">Eclipse<br><em>bar</em></h1>
+          <div class="hero-tagline">El Arenal · Mallorca</div>
+          <p class="hero-desc">Bocadillos de toda la vida, raciones para compartir y frío en el vaso. Sin complicaciones, con sabor de barrio.</p>
+          <div class="hero-btns">
+            <button class="btn-primary" onclick="pg('carta',null,1)">Ver la carta</button>
+            <button class="btn-secondary" onclick="abrirQR()">Código QR</button>
+          </div>
+        </div>
+        <div class="hero-temp">
+          <div class="hero-temp-num">28°</div>
+          <div class="hero-temp-lbl">Hoy Arenal</div>
+        </div>
+      </div>
+
+      <div class="inicio-cols">
+        <div class="icol">
+          <div class="icol-lbl">Los más pedidos</div>
+          <div class="hit"><div class="hit-dot"></div><div class="hit-name">Bocata de Calamares</div><div class="hit-price">3,50€</div></div>
+          <div class="hit"><div class="hit-dot"></div><div class="hit-name">Pulpo a la Gallega</div><div class="hit-price">16€</div></div>
+          <div class="hit"><div class="hit-dot"></div><div class="hit-name">Croquetas de Jamón</div><div class="hit-price">8€</div></div>
+          <div class="hit"><div class="hit-dot"></div><div class="hit-name">Patatas Bravas</div><div class="hit-price">6€</div></div>
+          <div class="hit"><div class="hit-dot"></div><div class="hit-name">Especial Eclipse</div><div class="hit-price">6,50€</div></div>
+        </div>
+        <div class="icol">
+          <div class="icol-lbl">Horarios</div>
+          <div class="hrow"><span class="hdia">Lun – Vie</span><span class="hhora">8:00 – 23:00</span></div>
+          <div class="hrow"><span class="hdia">Sábado</span><span class="hhora hoy">8:00 – 00:00</span></div>
+          <div class="hrow"><span class="hdia">Domingo</span><span class="hhora">9:00 – 22:00</span></div>
+          <div class="nota"><div class="nota-t">Nota del bar</div><div class="nota-b">En verano abrimos hasta tarde. Consulta en barra para grupos.</div></div>
+        </div>
+        <div class="icol">
+          <div class="icol-lbl">El bar</div>
+          <div class="fitem"><div class="fitem-ic">🍺</div><div class="fitem-t"><strong>Cerveza siempre fría</strong>Caña o botellín, como tiene que ser</div></div>
+          <div class="fitem"><div class="fitem-ic">🥖</div><div class="fitem-t"><strong>Pan del día</strong>Bocatas al momento, sin rodeos</div></div>
+          <div class="fitem"><div class="fitem-ic">🏖</div><div class="fitem-t"><strong>A dos pasos de la playa</strong>El Arenal, Llucmajor, Mallorca</div></div>
+          <div class="fitem"><div class="fitem-ic">💳</div><div class="fitem-t"><strong>Efectivo y tarjeta</strong>Sin mínimos, sin historias</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARTA -->
+    <div class="page" id="page-carta">
+      <div class="carta-header">
+        <div class="carta-title">La Carta</div>
+        <div class="carta-sub">Pan del día, producto fresco y precio de bar</div>
+        <div class="ctabs">
+          <button class="ctab on" onclick="cat('bocatas',this)">Bocatas</button>
+          <button class="ctab" onclick="cat('raciones',this)">Raciones</button>
+          <button class="ctab" onclick="cat('bebidas',this)">Bebidas</button>
+        </div>
+      </div>
+      <div class="carta-body">
+        <div class="csec on" id="cat-bocatas">
+          <div class="cards-grid">
+            <div class="dish"><div class="dish-top"><div class="dish-name">Bocata de Calamares</div><div class="dish-price">3,50€</div></div><div class="dish-desc">Calamares a la romana, alioli casero, lechuga. El clásico.</div><div class="dish-tags"><span class="dt dt-pop">Popular</span></div></div>
+            <div class="dish"><div class="dish-top"><div class="dish-name">Tortilla de Patatas</div><div class="dish-price">3,00€</div></div><div class="dish-desc">Casera, con o sin cebolla. Se hace al momento.</div><div class="dish-tags"><span class="dt dt-veg">Veg</span></div></div>
+            <div class="dish"><div class="dish-top"><div class="dish-name">Jamón con Tomate</div><div class="dish-price">4,50€</div></div><div class="dish-desc">Jamón serrano, tomate rallado, aceite de oliva, pan payés.</div><div class="dish-tags"><span class="dt dt-pop">Popular</span></div></div>
+            <div class="dish"><div class="dish-top"><div class="dish-name">Lomo con Pimientos</div><div class="dish-price">4,50€</div></div><div class="dish-desc">Lomo a la plancha, pimientos fritos, queso fundido.</div></div>
+            <div class="dish"><div class="dish-top"><div class="dish-name">Chorizo a la Sidra</div><div class="dish-price">4,00€</div></div><div class="dish-desc">Chorizo artesanal cocinado en sidra, pan de barra.</div><div class="dish-tags"><span class="dt dt-new">Nuevo</span></div></div>
+            <div class="dish"><div class="dish-top"><div class="dish-name">Vegetal a la Plancha</div><div class="dish-price">3,80€</div></div><div class="dish-desc">Verduras de temporada, hummus, rúcula, salsa yogur.</div><div class="dish-tags"><span class="dt dt-veg">Veg</span></div></div>
+            <div class="dish"><div class="dish-top"><div class="dish-name">Especial Eclipse</div><div class="dish-price">6,50€</div></div><div class="dish-desc">Solomillo, foie, cebolla caramelizada, brie. El nuestro.</div><div class="dish-tags"><span class="dt dt-pop">Popular</span><span class="dt dt-new">Nuevo</span></div></div>
+            <div class="dish"><div class="dish-top"><div class="dish-name">Atún con Tomate</div><div class="dish-price">3,20€</div></div><div class="dish-desc">Atún, tomate, cebolla, aceitunas, pimiento verde.</div></div>
+          </div>
+        </div>
+        <div class="csec" id="cat-raciones">
+          <div class="cards-grid">
+            <div class="dish"><div class="dish-top"><div class="dish-name">Croquetas de Jamón</div><div class="dish-price">8,00€</div></div><div class="dish-desc">8 unidades. Bechamel casera, jamón ibérico. Para mojar el pan.</div><div class="dish-tags"><span class="dt dt-pop">Popular</span></div></div>
+            <div class="dish"><div class="dish-top"><div class="dish-name">Patatas Bravas</div><div class="dish-price">6,00€</div></div><div class="dish-desc">Salsa brava casera, alioli. Picante de verdad.</div><div class="dish-tags"><span class="dt dt-pic">Picante</span></div></div>
+            <div class="dish"><div class="dish-top"><div class="dish-name">Calamares a la Romana</div><div class="dish-price">10,00€</div></div><div class="dish-desc">Frescos del día, rebozado ligero, limón.</div><div class="dish-tags"><span class="dt dt-pop">Popular</span></div></div>
+            <div class="dish"><div class="dish-top"><div class="dish-name">Tabla de Embutidos</div><div class="dish-price">14,00€</div></div><div class="dish-desc">Embutidos ibéricos, quesos, pan tostado. Para compartir.</div></div>
+            <div class="dish"><div class="dish-top"><div class="dish-name">Gambas al Ajillo</div><div class="dish-price">12,00€</div></div><div class="dish-desc">Gambas frescas, ajo, guindilla, aceite bien cargado.</div><div class="dish-tags"><span class="dt dt-pic">Picante</span><span class="dt dt-new">Nuevo</span></div></div>
+            <div class="dish"><div class="dish-top"><div class="dish-name">Ensaladilla Rusa</div><div class="dish-price">7,00€</div></div><div class="dish-desc">De toda la vida. Mahonesa casera, morrón, buey de mar.</div><div class="dish-tags"><span class="dt dt-veg">Veg</span></div></div>
+            <div class="dish"><div class="dish-top"><div class="dish-name">Pimientos del Padrón</div><div class="dish-price">7,50€</div></div><div class="dish-desc">A la plancha, sal gorda. Algunos pican. Ya sabes.</div><div class="dish-tags"><span class="dt dt-veg">Veg</span><span class="dt dt-pic">Picante</span></div></div>
+            <div class="dish"><div class="dish-top"><div class="dish-name">Pulpo a la Gallega</div><div class="dish-price">16,00€</div></div><div class="dish-desc">Pulpo tierno, pimentón de la vera, cachelos, AOVE.</div><div class="dish-tags"><span class="dt dt-pop">Popular</span></div></div>
+          </div>
+        </div>
+        <div class="csec" id="cat-bebidas">
+          <div class="cards-grid">
+            <div class="dish"><div class="dish-top"><div class="dish-name">Caña</div><div class="dish-price">1,80€</div></div><div class="dish-desc">Cerveza de grifo bien tirada. La de siempre.</div><div class="dish-tags"><span class="dt dt-pop">Popular</span></div></div>
+            <div class="dish"><div class="dish-top"><div class="dish-name">Botellín</div><div class="dish-price">2,20€</div></div><div class="dish-desc">Cerveza en botella, bien fría.</div></div>
+            <div class="dish"><div class="dish-top"><div class="dish-name">Café con Leche</div><div class="dish-price">1,40€</div></div><div class="dish-desc">Espresso doble, leche entera o desnatada.</div></div>
+            <div class="dish"><div class="dish-top"><div class="dish-name">Cortado</div><div class="dish-price">1,20€</div></div><div class="dish-desc">Solo con un poco. Así lo hacemos aquí.</div></div>
+            <div class="dish"><div class="dish-top"><div class="dish-name">Refresco</div><div class="dish-price">1,80€</div></div><div class="dish-desc">Cola, Fanta naranja, Fanta limón, tónica.</div></div>
+            <div class="dish"><div class="dish-top"><div class="dish-name">Agua</div><div class="dish-price">1,20€</div></div><div class="dish-desc">Con o sin gas, botella 50cl.</div><div class="dish-tags"><span class="dt dt-veg">Veg</span></div></div>
+            <div class="dish"><div class="dish-top"><div class="dish-name">Zumo Natural</div><div class="dish-price">2,20€</div></div><div class="dish-desc">Naranja exprimida al momento.</div><div class="dish-tags"><span class="dt dt-new">Nuevo</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOSOTROS -->
+    <div class="page" id="page-nosotros">
+      <div class="nos">
+        <div class="nos-big">Un bar<br>de <em>verdad</em><br>en el Arenal</div>
+        <p class="nos-p">Sin pretensiones. Bocatas hechos a mano, raciones generosas y cerveza fría. Eclipse lleva años siendo el bar donde los del barrio desayunan, comen y toman algo con los amigos.</p>
+        <p class="nos-p">Estamos en el Arenal de Mallorca, a dos pasos de la playa. Somos lo que ves: un bar honesto, con producto bueno y precio justo.</p>
+        <div class="nos-quote"><div class="nos-ql">Lo que nos define</div><div class="nos-qt">"Producto del día, trato de barrio y precio de bar. Así de simple."</div></div>
+        <div class="nos-cards">
+          <div class="ncard"><div class="ncard-lbl">Dónde estamos</div><div class="nrow"><span class="nrow-k">Zona</span><span class="nrow-v">El Arenal, Mallorca</span></div><div class="nrow"><span class="nrow-k">Municipio</span><span class="nrow-v">Llucmajor</span></div><div class="nrow"><span class="nrow-k">Terraza</span><span class="nrow-v ok">✓ Disponible</span></div><div class="nrow"><span class="nrow-k">Mascotas</span><span class="nrow-v ok">✓ Bienvenidas</span></div></div>
+          <div class="ncard"><div class="ncard-lbl">Contacto</div><div class="nrow"><span class="nrow-k">Teléfono</span><span class="nrow-v">971 XX XX XX</span></div><div class="nrow"><span class="nrow-k">Reservas</span><span class="nrow-v">Sin reserva</span></div><div class="nrow"><span class="nrow-k">Grupos</span><span class="nrow-v">Consultar barra</span></div></div>
+          <div class="ncard"><div class="ncard-lbl">Servicios</div><div class="nrow"><span class="nrow-k">Pago</span><span class="nrow-v ok">✓ Efectivo y tarjeta</span></div><div class="nrow"><span class="nrow-k">WiFi</span><span class="nrow-v ok">✓ Gratis</span></div><div class="nrow"><span class="nrow-k">Accesibilidad</span><span class="nrow-v ok">✓ Adaptado</span></div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <div class="bn-inner">
+    <button class="bn-btn on" id="bn0" onclick="pg('inicio',null,0)">
+      <svg viewBox="0 0 24 24"><path d="M3 12L12 3l9 9"/><path d="M9 21V12h6v9"/></svg>
+      <span>Inicio</span>
+    </button>
+    <button class="bn-btn" id="bn1" onclick="pg('carta',null,1)">
+      <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+      <span>Carta</span>
+    </button>
+    <button class="bn-btn" id="bn2" onclick="pg('nosotros',null,2)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      <span>Bar</span>
+    </button>
+    <button class="bn-qr" onclick="abrirQR()">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 14v3M14 19h3"/></svg>
+      <span>QR</span>
+    </button>
+  </div>
+</nav>
+
+<!-- MODAL QR -->
+<div class="backdrop" id="qrBd" onclick="if(event.target===this)cerrarQR()">
+  <div class="modal">
+    <button class="modal-x" onclick="cerrarQR()">✕</button>
+    <div class="modal-t">Carta QR</div>
+    <div class="modal-s">Escanea para ver la carta de Eclipse en tu móvil</div>
+    <div class="qr-box"><div id="qrcode"></div></div>
+    <div class="modal-url">eclipse-arenal.es/carta</div>
+  </div>
+</div>
+
+<!-- COOKIE -->
+<div class="ck-bar" id="ckBanner">
+  <div class="ck-txt"><strong>🍪 Cookies</strong> — Usamos cookies para que todo funcione. Sin rastreos ni historias.</div>
+  <div class="ck-btns">
+    <button class="ck-yes" onclick="ck(1)">Aceptar</button>
+    <button class="ck-no" onclick="ck(0)">Esenciales</button>
+  </div>
+</div>
+
+<script>
+/* ── THREE.JS — manchas de color suaves estilo "lava" sobre fondo claro ── */
+const canvas=document.getElementById('bg3d');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.1,200);
+cam.position.z=42;
+
+const clock=new THREE.Clock();
+let mx=0,my=0;
+document.addEventListener('mousemove',e=>{mx=(e.clientX/innerWidth-.5)*2;my=(e.clientY/innerHeight-.5)*2});
+
+scene.add(new THREE.AmbientLight(0xffffff,.6));
+const l1=new THREE.PointLight(0xd63b2f,2.5,90);l1.position.set(15,12,25);scene.add(l1);
+const l2=new THREE.PointLight(0xe09022,2,70);l2.position.set(-20,-10,20);scene.add(l2);
+
+/* Blobs translúcidos de color (rojo y ámbar) flotando */
+const blobs=[];
+const blobGeo=new THREE.SphereGeometry(1,32,32);
+function mkBlob(color,op){
+  const m=new THREE.Mesh(blobGeo,new THREE.MeshStandardMaterial({
+    color,transparent:true,opacity:op,roughness:.4,metalness:.1
+  }));
+  return m;
+}
+for(let i=0;i<14;i++){
+  const isRojo=i%2===0;
+  const b=mkBlob(isRojo?0xd63b2f:0xe09022, isRojo?.13:.10);
+  b.position.set((Math.random()-.5)*70,(Math.random()-.5)*60,(Math.random()-.5)*30-10);
+  const s=Math.random()*6+3;b.scale.setScalar(s);
+  b.userData={fy:Math.random()*Math.PI*2,fx:Math.random()*Math.PI*2,spd:Math.random()*.25+.1,amp:Math.random()*2+1};
+  scene.add(b);blobs.push(b);
+}
+
+/* Puntitos finos tono tinta */
+const pGeo=new THREE.BufferGeometry();
+const N=600,pos=new Float32Array(N*3);
+for(let i=0;i<N;i++){pos[i*3]=(Math.random()-.5)*120;pos[i*3+1]=(Math.random()-.5)*120;pos[i*3+2]=(Math.random()-.5)*60}
+pGeo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+scene.add(new THREE.Points(pGeo,new THREE.PointsMaterial({color:0x241c16,size:.1,transparent:true,opacity:.25})));
+
+window.addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+
+(function animate(){
+  requestAnimationFrame(animate);
+  const t=clock.getElapsedTime();
+  blobs.forEach(b=>{
+    b.position.y+=Math.sin(t*b.userData.spd+b.userData.fy)*.012*b.userData.amp;
+    b.position.x+=Math.cos(t*b.userData.spd*.7+b.userData.fx)*.008*b.userData.amp;
+    b.rotation.y=t*.05;
+  });
+  l1.position.x=Math.sin(t*.3)*22;
+  l2.position.x=Math.cos(t*.25)*20;
+  scene.rotation.x+=(my*.015-scene.rotation.x)*.04;
+  scene.rotation.y+=(mx*.015-scene.rotation.y)*.04;
+  renderer.render(scene,cam);
+})();
+
+/* ── NAV ── */
+const pageIds=['inicio','carta','nosotros'];
+const ntBtns=document.querySelectorAll('.nt');
+const bnBtns=[document.getElementById('bn0'),document.getElementById('bn1'),document.getElementById('bn2')];
+function pg(id,sBtn,idx){
+  pageIds.forEach(p=>document.getElementById('page-'+p).classList.remove('on'));
+  ntBtns.forEach(b=>b.classList.remove('on'));
+  bnBtns.forEach(b=>b&&b.classList.remove('on'));
+  document.getElementById('page-'+id).classList.add('on');
+  if(sBtn)sBtn.classList.add('on');else if(ntBtns[idx])ntBtns[idx].classList.add('on');
+  if(bnBtns[idx])bnBtns[idx].classList.add('on');
+}
+function cat(id,btn){
+  document.querySelectorAll('.csec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.ctab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('cat-'+id).classList.add('on');btn&&btn.classList.add('on');
+}
+function abrirQR(){
+  document.getElementById('qrBd').classList.add('on');
+  if(!window._qr){
+    new QRCode(document.getElementById('qrcode'),{text:'https://eclipse-arenal.es/carta',width:160,height:160,colorDark:'#241c16',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+    window._qr=true;
+  }
+}
+function cerrarQR(){document.getElementById('qrBd').classList.remove('on')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrarQR()});
+function ck(v){localStorage.setItem('eclipse_ck',v?'yes':'min');document.getElementById('ckBanner').classList.add('hide')}
+if(localStorage.getItem('eclipse_ck'))document.getElementById('ckBanner').classList.add('hide');
+</script>
+</body>
+</html>
