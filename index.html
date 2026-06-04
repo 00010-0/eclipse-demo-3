@@ -231,7 +231,7 @@ body{height:100%;background:var(--crema);color:var(--tinta);font-family:var(--fo
           </div>
         </div>
         <div class="hero-temp">
-          <div class="hero-temp-num">28°</div>
+          <div class="hero-temp-num" id="tempNum">28°</div>
           <div class="hero-temp-lbl" data-i="hoy_arenal">Hoy Arenal</div>
         </div>
       </div>
@@ -537,6 +537,21 @@ if(localStorage.getItem('eclipse_ck'))document.getElementById('ckBanner').classL
 
 /* INIT */
 applyLang();
+
+/* ═══════════ TEMPERATURA EN VIVO (El Arenal, Mallorca) ═══════════ */
+/* Open-Meteo: API meteorológica gratuita, sin clave necesaria */
+const TEMP_EL = document.getElementById('tempNum');
+async function updateTemp(){
+  try{
+    const url='https://api.open-meteo.com/v1/forecast?latitude=39.5133&longitude=2.7475&current=temperature_2m';
+    const res=await fetch(url);
+    const data=await res.json();
+    const t=data?.current?.temperature_2m;
+    if(typeof t==='number') TEMP_EL.textContent=Math.round(t)+'°';
+  }catch(e){ /* si falla la red, deja el último valor mostrado */ }
+}
+updateTemp();                 // al cargar
+setInterval(updateTemp, 60000); // cada 60 segundos
 </script>
 </body>
 </html>
